@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Government Schemes Chatbot</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body {
+      background-color: #f5f6fa;
+    }
+    #chatbox {
+      height: 500px;
+      overflow-y: auto;
+      border: 1px solid #ccc;
+      border-radius: 10px;
+      padding: 15px;
+      background: #fff;
+    }
+    .user-msg {
+      text-align: right;
+      margin: 5px 0;
+      color: #fff;
+      background: #007bff;
+      padding: 8px 12px;
+      border-radius: 15px;
+      display: inline-block;
+    }
+    .bot-msg {
+      text-align: left;
+      margin: 5px 0;
+      background: #e9ecef;
+      padding: 8px 12px;
+      border-radius: 15px;
+      display: inline-block;
+    }
+  </style>
+</head>
+<body>
+<div class="container mt-4">
+  <h2 class="text-center">💬 TN Government Schemes Chatbot</h2>
+
+  <div id="chatbox" class="mb-3"></div>
+
+  <div class="input-group">
+    <input type="text" id="userInput" class="form-control" placeholder="Ask about schemes..." />
+    <button class="btn btn-primary" onclick="sendMessage()">Send</button>
+    <button class="btn btn-success" onclick="startVoice()">🎤</button>
+  </div>
+</div>
+
+<script>
+  async function sendMessage() {
+    const input = document.getElementById("userInput");
+    const msg = input.value.trim();
+    if (!msg) return;
+
+    appendMessage("You", msg, "user-msg");
+
+    // Send to backend API
+    const response = await fetch("/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message: msg })
+    });
+
+    const data = await response.text(); // backend returns plain text
+    appendMessage("Bot", data, "bot-msg");
+
+    input.value = "";
+  }
+
+  function appendMessage(sender, text, cssClass) {
+    const chatbox = document.getElementById("chatbox");
+    const msgDiv = document.createElement("div");
+    msgDiv.className = cssClass;
+    msgDiv.innerText = text;
+    chatbox.appendChild(msgDiv);
+    chatbox.scrollTop = chatbox.scrollHeight; // auto-scroll
+  }
+
+  // 🎤 Voice input using Web Speech API
+  function startVoice() {
+    const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+    recognition.lang = "en-IN"; // can set to "ta-IN" for Tamil
+    recognition.onresult = function(event) {
+      document.getElementById("userInput").value = event.results[0][0].transcript;
+      sendMessage();
+    };
+    recognition.start();
+  }
+</script>
+</body>
+</html>
